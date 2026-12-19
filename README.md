@@ -1,6 +1,8 @@
 # Winter Wish
 
-[Open the interactive Christmas card](https://shahkarhassan.github.io/winter-wish/) · [Watch the 9-second preview](https://shahkarhassan.github.io/winter-wish/Winter-Wish.mp4)
+[Open the interactive Christmas card](https://shahkarhassan.github.io/winter-wish/) · [Watch the 20-second preview](https://shahkarhassan.github.io/winter-wish/Winter-Wish.mp4)
+
+A single star winds its way up a Christmas tree. The same lights unfold into a spiral galaxy and gather into the original star every 20 seconds.
 
 Drag to spin the tree. Tap it to scatter the lights and watch them gather again. Turn on **Music** for a bell melody generated with Web Audio.
 

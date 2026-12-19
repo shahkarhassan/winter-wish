@@ -6,8 +6,8 @@
 @media(max-width:360px){nav button{padding:10px 9px;gap:4px;font-size:12px}}
 @media(max-height:760px){#hint{display:none}#msg{font-size:14px}main{top:max(64px,9%)}footer{bottom:12px}}@media(max-height:560px) and (orientation:landscape){main{top:2%}#msg{font-size:12px}footer{bottom:3px}}
 </style>
-<canvas id="world" aria-label="A rotating tree of pink and gold starlight. Drag to rotate or tap to scatter."></canvas>
-<main><h1>Merry Christmas</h1><div id="msg">A little magic, just for you.</div></main>
+<canvas id="world" aria-label="A star turns into a Christmas tree, then a spiral galaxy. Drag to rotate or tap to scatter."></canvas>
+<main><h1 id="title" style="opacity:0">Merry Christmas</h1><div id="msg" style="opacity:0">A little magic, just for you.</div></main>
 <header><div class="brand"><svg viewBox="0 0 32 32" id="flake"></svg>WINTER WISH</div><button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg><span>Music off</span></button></header>
 <footer><div id="hint">Drag to rotate · Tap the tree to scatter the stars</div><nav>
 <button id="burst"><svg viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3ZM19 1v7M15.5 4.5h7"/></svg>Scatter</button>
@@ -22,7 +22,9 @@
 </dialog><div role="status" id="status"></div><video muted playsinline id="video"></video>
 <script id="data" type="application/json">{"message":"A little magic, just for you.","photos":[]}</script>
 <script>
-const $=id=>document.getElementById(id),card=JSON.parse($('data').textContent),C=$('world'),g=C.getContext('2d'),tau=2*Math.PI,{sin,cos,pow,random:R}=Math;
+const $=id=>document.getElementById(id),card=JSON.parse($('data').textContent),C=$('world'),g=C.getContext('2d'),tau=2*Math.PI,{sin,cos,pow,random:unused}=Math;
+let seed=25122026;
+function R(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 for(let i=0;i<6;i++)$('flake').innerHTML+='<path transform="rotate('+60*i+' 16 16)" d="M16 2v14M12 5l4 4 4-4M13 11l3 3 3-3"/>';
 let W,H,S,X,Y,d,sky,rot=0,spin=0,drag=null,time=0,blast=-9,old=0,photos=[],quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function surface(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -51,23 +53,61 @@ for(let i=0;i<1800;i++){let y=R(),a=y*tau*4.45+.6;add(y+(R()-.5)*.024,.026+.388*
 for(let i=0;i<150;i++){let y=Math.sqrt(R());add(y,.38*y+.013,R()*tau,i%4,5+R()*5,1)}
 for(let i=0;i<4600;i++){let r=.05+R()*.97;floor.push([R()*tau,i<2100?r:[.41,.53,.71,.91][i%4]+(R()-.5)*.012,R()**4*3+1,R()])}
 for(let i=0;i<340;i++)snow.push([R(),R(),R()**3,R()*tau]);
-function heart(){
- let y=Y-.05*S,r=S*(.048+.002*sin(time*3));g.save();g.translate(X,y);g.scale(r,r);g.shadowColor='#ff3a77';g.shadowBlur=r;g.fillStyle='#ffbacb';g.beginPath();g.moveTo(0,.88);g.bezierCurveTo(-.3,.56,-1.42,-.1,-.86,-.73);g.bezierCurveTo(-.53,-1.04,-.13,-.85,0,-.53);g.bezierCurveTo(.13,-.85,.53,-1.04,.86,-.73);g.bezierCurveTo(1.42,-.1,.3,.56,0,.88);g.fill();g.strokeStyle='#fff5dc';g.lineWidth=.048;g.stroke();g.restore();star(X-r*.48,y-r*.6,r*.46,.9)}
+const smooth=(a,b,t)=>{let u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)};
+const mix=(a,b,k)=>a+(b-a)*k;
+for(let p of tree){
+ let r=R()**.93;
+ p.orbit=r;
+ p.arm=(R()*2|0)*tau/2+3.15*Math.log(1+4*r)+(R()+R()+R()-1.5)*(.24+.23*r)+(R()<.17?R()*tau:0);
+ p.depth=(R()+R()-1)*(.019+.026*(1-r));
+ p.tint=r<.19?2:R()<.42?5:R()<.58?4:1;
+}
+function beacon(x,y,s,k){
+ if(k<=0)return;
+ dot(x,y,s*5,0,k*.49);dot(x,y,s*3,2,k*.75);
+ g.save();g.translate(x,y);g.rotate(.1*sin(time*2));g.globalAlpha=k;
+ g.fillStyle='#ffdc93';g.beginPath();
+ for(let i=0;i<10;i++){let a=i*tau/10-tau/4,r=s*(i%2?.43:1);g.lineTo(r*cos(a),r*sin(a))}
+ g.fill();g.restore();star(x,y,s*.78,k);dot(x,y,s*.66,3,k);
+}
 function draw(now){
- let dt=Math.min(.055,(now-old)/1000);old=now;time+=dt;if(!drag){rot+=dt*((quiet?0:.21)+spin);spin*=.95}
- let t=time,b=t-blast,e=b<0||b>3?0:sin(Math.PI*pow(b/3,.62))**2,scale=Math.max(.72,S/460);
+ let dt=Math.min(.1,Math.max(0,(now-old)/1000));old=now;time+=dt;
+ if(!drag){rot+=dt*((quiet?0:.21)+spin);spin*=.95}
+ let t=time%20,b=time-blast,e=b<0||b>3?0:sin(Math.PI*pow(b/3,.62))**2,scale=Math.max(.68,S/490);
+ let rise=smooth(1,2.6,t),build=smooth(2.3,7,t),gal=smooth(9.4,13.5,t),end=smooth(16.6,19.8,t);
+ let sy=1-build,sa=sy*tau*4.45+.6+rot,sr=(.026+.388*sy)*rise*(1-build**12);
+ let sx=sr*cos(sa)*(1+.18*sr*sin(sa)),sh=mix(.43,sy+.12*sr*sin(sa),rise)-.043*build**8;
+ let angle=gal*(.6+(t-13)*.19)+rot*.44,co=cos(-.4*gal),si=sin(-.4*gal),radius=Math.min(.69,W*.495/S);
+ let treeLight=smooth(2.2,5,t)*(1-gal),skyLight=.025+.975*smooth(.3,3,t)*(1-end);
+ document.getElementById('msg').style.opacity=smooth(5.8,7.2,t)*(1-smooth(16,18,t));
+ document.getElementById('title').style.opacity=smooth(4.8,6.7,t)*(1-smooth(16,18,t));
  g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(sky,0,0,W,H);g.globalCompositeOperation='lighter';
- for(let [a,r,z,h] of floor){let q=a+rot*.25;dot(X+S*r*cos(q),Y+S*(.986+.125*r*sin(q)+h*.01),z*scale, h<.45?2:1,(1-r*.85)*(.45+h*.48))}
- for(let [u,v,z,q] of snow){let x=W*u+sin(t*.36+q)*25,y=H*((v+t*(.016+z*.05))%1);if(z>.975)star(x,y,z*6,.46);else dot(x,y,1.4+z*6,q<3?5:4,.22+z*.42)}
- g.globalAlpha=.65;glow(g,X,Y+S*.98,S*.25,'#ff619933','#ff779900');
+ for(let [a,r,z,h] of floor){if(treeLight<.01)break;let q=a+rot*.25;dot(X+S*r*cos(q),Y+S*(.986+.125*r*sin(q)+h*.01),z*scale,h<.45?2:1,treeLight*(1-r*.85)*(.45+h*.48))}
+ for(let [u,v,z,q] of snow){let x=W*u+sin(t*.36+q)*25,y=H*((v+t*(.016+z*.05))%1);if(z>.975)star(x,y,z*6,.46*skyLight);else dot(x,y,1.4+z*6,q<3?5:4,(.22+z*.42)*skyLight)}
+ let center=Y+.43*S;
+ if(gal>0){g.save();g.translate(X,center);g.rotate(-.4);g.scale(1,.56);g.globalAlpha=gal*(1-end);glow(g,0,0,S*radius*1.28,'#7560ff85','#5317aa00');glow(g,0,0,S*radius*.43,'#ffbd7899','#ff517700');g.restore()}
  for(let p of tree){
- let a=p.a+rot,z=p.r*sin(a),x=p.r*cos(a),y=p.y+.12*z,k=1+z*.18;
- x+=(sin(p.q)*p.v*.71)*e;y+=(cos(p.q)*p.v*.53-.09)*e;
- let px=X+S*x*k,py=Y+S*y,alpha=p.light*(.64+.36*sin(a))*(.86+.14*sin(t*p.v*3+p.q))*(1-e*.38);
- if(p.size>8.7)star(px,py,p.size*scale,alpha);else dot(px,py,p.size*scale*1.45,p.c,alpha)
+ let age=build+p.y-1,lit=smooth(-.055,.11,age+.032*p.v)*smooth(2.18,2.8,t);
+ if(lit<.001)continue;
+ let a=p.a+rot,z=p.r*sin(a),x=mix(sx,p.r*cos(a)*(1+z*.18),lit),y=mix(sh,p.y+.12*z,lit);
+ let k=smooth(9.25+.68*p.v,12.85+.48*p.v,t);
+ if(k>0){
+ let r=p.orbit*radius,theta=p.arm+angle+rot*.56+end*(2.5+p.orbit);
+ let gx=r*cos(theta),gy=r*sin(theta)*.59+p.depth;
+ let turn=(1-k)*4.2*k,ox=x,oy=y-.43;
+ x=mix(ox*cos(turn)-oy*sin(turn),gx*co-gy*si,k)*(1-end);
+ y=.43+mix(ox*sin(turn)+oy*cos(turn),gx*si+gy*co,k)*(1-end);
  }
- g.globalAlpha=1;heart();g.globalCompositeOperation='source-over';
- photos.forEach((im,i)=>{if(!im.complete||!im.naturalWidth)return;let a=rot+i*tau/photos.length,z=sin(a),w=S*(.116+.027*z);g.save();g.translate(X+S*.36*cos(a),Y+S*(.29+i*.56/Math.max(1,photos.length-1)+.044*z));g.rotate(cos(a)*.14);g.globalAlpha=.8+.19*z;g.fillStyle='#fff1da';g.fillRect(-w*.55,-w*.55,w*1.1,w*1.23);g.drawImage(im,-w/2,-w/2,w,w);g.restore()});
+ x+=sin(p.q)*p.v*.71*e;y+=(cos(p.q)*p.v*.53-.09)*e;
+ let px=X+S*x,py=Y+S*y,alpha=p.light*mix(.64+.36*sin(a),.87,k)*(.86+.14*sin(t*p.v*3+p.q))*(1-e*.38)*lit*(1-smooth(.29,.97,end+p.v*.085));
+ let size=p.size*scale*(1-.44*k);
+ if(p.size>8.7)star(px,py,size,alpha);else dot(px,py,size*1.45,p.q<k*tau?p.tint:p.c,alpha)
+ }
+ let core=smooth(9.55,12.3,t),size=mix(.056,.037,rise)+.003*cos(time*Math.PI*2);
+ beacon(X+S*sx*(1-core),Y+S*mix(sh,.43,core),S*mix(size,.056,end),1-gal+gal*end);
+ if(gal>0)star(X,center,S*.083,gal*(1-end));
+ g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ photos.forEach((im,i)=>{if(!im.complete||!im.naturalWidth)return;let a=rot+i*tau/photos.length,z=sin(a),w=S*(.116+.027*z);g.save();g.translate(X+S*.36*cos(a),Y+S*(.29+i*.56/Math.max(1,photos.length-1)+.044*z));g.rotate(cos(a)*.14);g.globalAlpha=treeLight*(.8+.19*z);g.fillStyle='#fff1da';g.fillRect(-w*.55,-w*.55,w*1.1,w*1.23);g.drawImage(im,-w/2,-w/2,w,w);g.restore()});
  requestAnimationFrame(draw)
 }
 requestAnimationFrame(draw)
