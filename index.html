@@ -5,10 +5,11 @@
 @media(max-height:560px){main{top:3%}h1{font-size:7vh}#msg{font-size:13px;margin:3px auto}#hint{display:none}footer{bottom:5px}.brand{font-size:0}header{top:6px}button{padding:6px 12px;min-height:36px}}
 @media(max-width:360px){nav button{padding:10px 9px;gap:4px;font-size:12px}}
 @media(max-height:760px){#hint{display:none}#msg{font-size:14px}main{top:max(64px,9%)}footer{bottom:12px}}@media(max-height:560px) and (orientation:landscape){main{top:2%}#msg{font-size:12px}footer{bottom:3px}}
+#language{margin-left:auto;margin-right:8px}html[lang=zh-CN] h1{font-style:normal;letter-spacing:.12em;text-indent:.12em}html[lang=zh-CN] #msg{font-style:normal} @media(max-width:460px){.brand{font-size:0;gap:0;letter-spacing:0}header button{min-height:38px;padding:8px 11px}}@media(max-height:560px){header button{padding:6px 9px;font-size:12px}header{left:2%;right:2%}.brand{display:none}main{top:13%}h1{font-size:6vh}#msg{display:none}}
 </style>
 <canvas id="world" aria-label="A star turns into a Christmas tree, then a spiral galaxy. Drag to rotate or tap to scatter."></canvas>
 <main><h1 id="title" style="opacity:0">Merry Christmas</h1><div id="msg" style="opacity:0">A little magic, just for you.</div></main>
-<header><div class="brand"><svg viewBox="0 0 32 32" id="flake"></svg>WINTER WISH</div><button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg><span>Music off</span></button></header>
+<header><div class="brand"><svg viewBox="0 0 32 32" id="flake"></svg>WINTER WISH</div><button id="language">中文</button><button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg><span>Music off</span></button></header>
 <footer><div id="hint">Drag to rotate · Tap the tree to scatter the stars</div><nav>
 <button id="burst"><svg viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3ZM19 1v7M15.5 4.5h7"/></svg>Scatter</button>
 <button id="cam" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-7a1.5 1.5 0 0 1 3 0v8-5a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-13 4l-4-6q0-3 3-2l2 2Z"/></svg>Wave</button>
@@ -115,16 +116,49 @@ function scatter(){blast=time;chime(1046,.7)}
 $('burst').onclick=scatter;C.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,last:e.clientX};C.setPointerCapture(e.pointerId);spin=0};C.onpointermove=e=>{if(drag){let delta=e.clientX-drag.last;rot+=delta*.011;spin=delta*.08;drag.last=e.clientX}};C.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)scatter();drag=null};C.onpointercancel=()=>drag=null;
 let audio,timer,n=0;
 function chime(freq,vol=1){if(!audio||audio.state!='running'||!freq)return;let t=audio.currentTime;for(let h of [1,2,3]){let o=audio.createOscillator(),v=audio.createGain();o.frequency.value=freq*h;o.connect(v).connect(audio.destination);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol*.088/h**2,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+2.6/h);o.start();o.stop(t+2.7)}}
-$('sound').onclick=async()=>{audio??=new AudioContext();let on=!timer;if(on){await audio.resume();let song=[76,79,83,86,83,79,74,78,81,86,81,78,72,76,79,83,81,79,71,74,78,81,78,74];function play(){let i=n++%24;chime(440*2**((song[i]-69)/12));if(i%6===0)chime(440*2**((song[i]-93)/12),.7)}play();timer=setInterval(play,440)}else{clearInterval(timer);timer=null;await audio.suspend()}$('sound').setAttribute('aria-pressed',on);$('sound').querySelector('span').textContent=on?'Music on':'Music off'};
-let notice;function toast(s){$('status').textContent=s;clearTimeout(notice);notice=setTimeout(()=>$('status').textContent='',4000)}
+$('sound').onclick=async()=>{audio??=new AudioContext();let on=!timer;if(on){await audio.resume();let song=[76,79,83,86,83,79,74,78,81,86,81,78,72,76,79,83,81,79,71,74,78,81,78,74];function play(){let i=n++%24;chime(440*2**((song[i]-69)/12));if(i%6===0)chime(440*2**((song[i]-93)/12),.7)}play();timer=setInterval(play,440)}else{clearInterval(timer);timer=null;await audio.suspend()}$('sound').setAttribute('aria-pressed',on);$('sound').querySelector('span').textContent=tr(on?'Music on':'Music off')};
+const phrases=[
+ ['WINTER WISH','冬日心愿'],['Merry Christmas','圣诞快乐'],['A little magic, just for you.','送你一颗星，许你一片银河。'],
+ ['Drag to rotate · Tap the tree to scatter the stars','拖动旋转 · 轻触圣诞树，让星光散开'],
+ ['Music off','音乐关'],['Music on','音乐开'],['Scatter','散开'],['Wave','挥手'],['Personalize','定制'],
+ ['Make it yours','定制你的贺卡'],['Greeting','祝福语'],['Photos · up to 5','照片 · 最多五张'],
+ ['Photos stay in this browser. Save a copy to include them in the card you send.','照片只在浏览器中处理。保存的贺卡会包含你选择的照片。'],
+ ['Save card (.html)','保存贺卡 (.html)'],['Clear photos','清空照片'],
+ ['Wave uses your camera to detect movement locally. Move your hand left or right to turn the tree. Tap Wave again to stop. Camera access requires a supported browser on HTTPS or localhost.','挥手模式使用摄像头在本地检测动作。左右挥手旋转圣诞树，再次点击即可关闭。请使用支持摄像头的浏览器，通过 HTTPS 或本地主机访问。'],
+ ['Move left or right · Tap Wave to stop camera','左右挥手旋转 · 再次点击挥手关闭摄像头'],
+ ['Camera needs HTTPS or localhost. Drag to rotate instead.','摄像头需要 HTTPS 或本地主机。你也可以拖动旋转。'],
+ ['Camera unavailable. Drag the tree to rotate it.','摄像头不可用，请拖动圣诞树旋转。'],
+ ['Please choose a JPEG, PNG or WebP photo.','请选择 JPEG、PNG 或 WebP 格式的照片。']
+];
+const selection=new URLSearchParams(location.search).get('lang');
+let zh=(selection||card.lang||'en')==='zh';
+function tr(s){let pair=phrases.find(p=>p.includes(s));return pair?pair[+zh]:s}
+function setLanguage(){
+ card.lang=zh?'zh':'en';document.documentElement.lang=zh?'zh-CN':'en';
+ document.title=zh?'冬日心愿 · 从一颗星到一片银河':'Winter Wish · From a star to a galaxy';
+ for(let el of document.querySelectorAll('main h1,header .brand,#sound span,footer button,#hint,dialog h2,dialog label,dialog small,#save,#clear')){
+  for(let n of el.childNodes)if(n.nodeType===3&&n.textContent.trim())n.textContent=tr(n.textContent.trim());
+ }
+ $('language').textContent=zh?'English':'中文';
+ $('language').lang=zh?'en':'zh-CN';
+ $('close').setAttribute('aria-label',zh?'关闭':'Close');
+ C.setAttribute('aria-label',zh?'一颗星变成圣诞树，再化作银河。拖动旋转，轻触散开。':'A star becomes a Christmas tree, then a spiral galaxy. Drag to rotate or tap to scatter.');
+ if(!card.custom)card.message=phrases[2][+zh];
+ $('message').value=$('msg').textContent=card.message;
+ $('status').textContent='';
+}
+$('language').onclick=()=>{zh=!zh;setLanguage();if(location.protocol==='https:'){let url=new URL(location.href);url.searchParams.set('lang',card.lang);history.replaceState(null,'',url)}};
+setLanguage();
+
+let notice;function toast(s){$('status').textContent=tr(s);clearTimeout(notice);notice=setTimeout(()=>$('status').textContent='',4000)}
 let stream,watch;const vid=$('video'),motion=surface(64,48).getContext('2d',{willReadFrequently:true}),tip=$('hint').textContent;
-function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;clearInterval(watch);$('cam').setAttribute('aria-pressed',false);$('hint').textContent=tip}
-$('cam').onclick=async()=>{if(stream)return stop();try{if(!navigator.mediaDevices?.getUserMedia)return toast('Camera needs HTTPS or localhost. Drag to rotate instead.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:320},audio:false});vid.srcObject=stream;await vid.play();$('cam').setAttribute('aria-pressed',true);$('hint').textContent='Move left or right · Tap Wave to stop camera';let prev;watch=setInterval(()=>{motion.drawImage(vid,0,0,64,48);let a=motion.getImageData(0,0,64,48).data,sum=0,count=0;if(prev)for(let i=0;i<a.length;i+=4)if(Math.abs(a[i+1]-prev[i+1])>32){sum+=i/4%64;count++}if(count>52)spin=(31.5-sum/count)*.15;prev=a},100)}catch{stop();toast('Camera unavailable. Drag the tree to rotate it.')}};
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;clearInterval(watch);$('cam').setAttribute('aria-pressed',false);$('hint').textContent=tr(tip)}
+$('cam').onclick=async()=>{if(stream)return stop();try{if(!navigator.mediaDevices?.getUserMedia)return toast('Camera needs HTTPS or localhost. Drag to rotate instead.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:320},audio:false});vid.srcObject=stream;await vid.play();$('cam').setAttribute('aria-pressed',true);$('hint').textContent=tr('Move left or right · Tap Wave to stop camera');let prev;watch=setInterval(()=>{motion.drawImage(vid,0,0,64,48);let a=motion.getImageData(0,0,64,48).data,sum=0,count=0;if(prev)for(let i=0;i<a.length;i+=4)if(Math.abs(a[i+1]-prev[i+1])>32){sum+=i/4%64;count++}if(count>52)spin=(31.5-sum/count)*.15;prev=a},100)}catch{stop();toast('Camera unavailable. Drag the tree to rotate it.')}};
 onpagehide=stop;document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 function update(){ $('msg').textContent=card.message;$('message').value=card.message;photos=card.photos.map(src=>{let im=new Image();im.src=src;return im})}update();
 $('edit').onclick=()=>{stop();$('panel').showModal()};$('close').onclick=()=>$('panel').close();
-$('message').oninput=e=>{$('msg').textContent=card.message=e.target.value};
+$('message').oninput=e=>{card.custom=true;$('msg').textContent=card.message=e.target.value};
 $('clear').onclick=()=>{card.photos=[];$('pics').value='';update()};
-$('pics').onchange=async e=>{let files=Array.from(e.target.files).slice(0,5);$('save').disabled=true;try{let imgs=[];for(let f of files){let im=new Image(),url=URL.createObjectURL(f);im.src=url;try{await im.decode();let a=surface(360,360),l=Math.min(im.width,im.height);a.getContext('2d').drawImage(im,(im.width-l)/2,(im.height-l)/2,l,l,0,0,360,360);imgs.push(a.toDataURL('image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}card.photos=imgs;update()}catch{alert('Please choose a JPEG, PNG or WebP photo.')}finally{$('save').disabled=false}};
-$('save').onclick=()=>{let copy=document.documentElement.cloneNode(true),find=s=>copy.querySelector('#'+s);find('data').textContent=JSON.stringify(card).replace(/</g,'\\u003c');find('panel').removeAttribute('open');find('flake').innerHTML='';find('sound').setAttribute('aria-pressed','false');find('sound').querySelector('span').textContent='Music off';find('status').textContent='';let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+copy.outerHTML],{type:'text/html'}));a.download='Winter-Wish.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6000);$('panel').close()};
+$('pics').onchange=async e=>{let files=Array.from(e.target.files).slice(0,5);$('save').disabled=true;try{let imgs=[];for(let f of files){let im=new Image(),url=URL.createObjectURL(f);im.src=url;try{await im.decode();let a=surface(360,360),l=Math.min(im.width,im.height);a.getContext('2d').drawImage(im,(im.width-l)/2,(im.height-l)/2,l,l,0,0,360,360);imgs.push(a.toDataURL('image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}card.photos=imgs;update()}catch{alert(tr('Please choose a JPEG, PNG or WebP photo.'))}finally{$('save').disabled=false}};
+$('save').onclick=()=>{let copy=document.documentElement.cloneNode(true),find=s=>copy.querySelector('#'+s);find('data').textContent=JSON.stringify(card).replace(/</g,'\\u003c');find('panel').removeAttribute('open');find('flake').innerHTML='';find('sound').setAttribute('aria-pressed','false');find('sound').querySelector('span').textContent=tr('Music off');find('status').textContent='';let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+copy.outerHTML],{type:'text/html'}));a.download='Winter-Wish.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6000);$('panel').close()};
 </script></html>

@@ -1,6 +1,8 @@
 # Winter Wish
 
-[Open the interactive Christmas card](https://shahkarhassan.github.io/winter-wish/) · [Watch the 20-second preview](https://shahkarhassan.github.io/winter-wish/Winter-Wish.mp4)
+Interactive card • [English](https://shahkarhassan.github.io/winter-wish/?lang=en) · [简体中文](https://shahkarhassan.github.io/winter-wish/?lang=zh)
+
+20-second video • [English](https://shahkarhassan.github.io/winter-wish/Winter-Wish.mp4) · [简体中文](https://shahkarhassan.github.io/winter-wish/Winter-Wish-ZH.mp4)
 
 A single star winds its way up a Christmas tree. The same lights unfold into a spiral galaxy and gather into the original star every 20 seconds.
 
