@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>A little Christmas magic</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090711;color:#fff1dc;font:14px Arial,sans-serif;overflow:hidden}canvas#world{position:fixed;inset:0;touch-action:none;cursor:grab}#world:active{cursor:grabbing}button,input{font:inherit;color:inherit}button{background:#231827a6;border:1px solid #ffe1ce40;border-radius:30px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:12px 17px;min-height:44px;backdrop-filter:blur(15px)}button:hover,button[aria-pressed=true]{background:#743455a0;border-color:#f2b692}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}header{position:fixed;top:max(18px,env(safe-area-inset-top));left:4%;right:4%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}header button{pointer-events:auto}.brand{display:flex;align-items:center;gap:11px;letter-spacing:3px;font-size:10px;color:#eac69f}.brand svg{width:30px;height:30px;stroke-width:1.1}main{position:fixed;top:5.8%;width:100%;text-align:center;pointer-events:none;text-shadow:0 0 22px #ff8db349}h1{font:italic 400 clamp(35px,min(7vw,8.3vh),96px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0;color:#ffebd1}#msg{font:italic clamp(15px,2.25vh,24px)/1.25 Georgia,serif;color:#f2bfcb;margin:10px auto;max-width:80%;overflow-wrap:anywhere}footer{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:100%;text-align:center;pointer-events:none}nav{display:flex;gap:9px;justify-content:center;pointer-events:auto;width:fit-content;margin:auto}#hint{font-size:12px;color:#ebc9d5;margin:0 auto 15px;letter-spacing:.45px}#burst{background:linear-gradient(120deg,#ffe3bb,#ffb7c7);color:#321b29;border:0;font-weight:600}#burst:hover{filter:brightness(1.1)}dialog{width:min(410px,94vw);max-height:92dvh;overflow:auto;color:#fff0e1;border:1px solid #fed4ba44;border-radius:24px;background:#201321;padding:24px}dialog::backdrop{background:#080511ab;backdrop-filter:blur(6px)}dialog h2{font:italic 32px Georgia;margin:0 0 16px}label{display:block;margin:16px 0 5px;color:#fbc9bc}input{background:#100b17;border:1px solid #ffffff30;border-radius:10px;padding:11px;width:100%;margin-top:6px}small{display:block;line-height:1.5;color:#e1c1d0;margin:10px 0 18px}#save{background:#ffc4c5;color:#261522}#close{float:right;padding:0;width:44px}video{display:none}#status{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#261727ed;padding:16px 22px;text-align:center;border-radius:20px;pointer-events:none;max-width:90%;width:max-content}#status:empty{display:none}
+@media(max-width:750px){main{top:10%}h1{font-size:min(11.6vw,7vh)}header button{padding:9px 13px}nav button{padding:12px 14px;font-size:13px}nav{gap:6px}#msg{margin-top:6px}.brand{letter-spacing:2px}}
+@media(max-height:560px){main{top:3%}h1{font-size:7vh}#msg{font-size:13px;margin:3px auto}#hint{display:none}footer{bottom:5px}.brand{font-size:0}header{top:6px}button{padding:6px 12px;min-height:36px}}
+@media(max-width:360px){nav button{padding:10px 9px;gap:4px;font-size:12px}}
+@media(max-height:760px){#hint{display:none}#msg{font-size:14px}main{top:max(64px,9%)}footer{bottom:12px}}@media(max-height:560px) and (orientation:landscape){main{top:2%}#msg{font-size:12px}footer{bottom:3px}}
+</style>
+<canvas id="world" aria-label="A rotating tree of pink and gold starlight. Drag to rotate or tap to scatter."></canvas>
+<main><h1>Merry Christmas</h1><div id="msg">A little magic, just for you.</div></main>
+<header><div class="brand"><svg viewBox="0 0 32 32" id="flake"></svg>WINTER WISH</div><button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg><span>Music off</span></button></header>
+<footer><div id="hint">Drag to rotate · Tap the tree to scatter the stars</div><nav>
+<button id="burst"><svg viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3ZM19 1v7M15.5 4.5h7"/></svg>Scatter</button>
+<button id="cam" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-7a1.5 1.5 0 0 1 3 0v8-5a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-13 4l-4-6q0-3 3-2l2 2Z"/></svg>Wave</button>
+<button id="edit"><svg viewBox="0 0 24 24"><path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C1 8 5-4 12 8C19-4 23 8 12 8Z"/></svg>Personalize</button></nav></footer>
+<dialog id="panel"><button id="close" aria-label="Close">✕</button><h2>Make it yours</h2>
+<label>Greeting<input id="message" maxlength="48"></label>
+<label>Photos · up to 5<input type="file" id="pics" multiple accept="image/*"></label>
+<small>Photos stay in this browser. Save a copy to include them in the card you send.</small>
+<button id="save">Save card (.html)</button> <button id="clear">Clear photos</button>
+<small>Wave uses your camera to detect movement locally. Move your hand left or right to turn the tree. Tap Wave again to stop. Camera access requires a supported browser on HTTPS or localhost.</small>
+</dialog><div role="status" id="status"></div><video muted playsinline id="video"></video>
+<script id="data" type="application/json">{"message":"A little magic, just for you.","photos":[]}</script>
+<script>
+const $=id=>document.getElementById(id),card=JSON.parse($('data').textContent),C=$('world'),g=C.getContext('2d'),tau=2*Math.PI,{sin,cos,pow,random:R}=Math;
+for(let i=0;i<6;i++)$('flake').innerHTML+='<path transform="rotate('+60*i+' 16 16)" d="M16 2v14M12 5l4 4 4-4M13 11l3 3 3-3"/>';
+let W,H,S,X,Y,d,sky,rot=0,spin=0,drag=null,time=0,blast=-9,old=0,photos=[],quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function surface(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function glow(c,x,y,r,a,b){let p=c.createRadialGradient(x,y,0,x,y,r);p.addColorStop(0,a);p.addColorStop(1,b);c.fillStyle=p;c.fillRect(x-r,y-r,2*r,2*r)}
+function resize(){
+ W=innerWidth;H=innerHeight;d=Math.min(devicePixelRatio,2);X=W/2;Y=H*(W<=750?.295:.255);let height=H*(W<=750&&H<760?.50:.54);S=Math.min(height,W*1.07);Y+=(height-S)*.48;
+ C.width=W*d;C.height=H*d;C.style.width=W+'px';C.style.height=H+'px';g.setTransform(d,0,0,d,0,0);
+ sky=surface(W*d,H*d);let k=sky.getContext('2d');k.scale(d,d);k.fillStyle='#080814';k.fillRect(0,0,W,H);
+ glow(k,X,Y+S*.62,S*1.3,'#421731','#160e2900');glow(k,X,Y+S*.25,S*.68,'#6a224452','#42173100');
+ for(let i=0;i<W*H/1250;i++){let x=R()*W,y=R()*H;k.fillStyle='rgba(255,226,234,'+(R()*.6+.08)+')';k.fillRect(x,y,R()+.35,1.2)}
+}
+resize();onresize=resize;
+const sprites=['#ff5992','#ffa4c2','#ffce82','#fff1d7','#ffdbea','#b4b9ff'].map(col=>{
+ let c=surface(64,64),k=c.getContext('2d'),p=k.createRadialGradient(32,32,0,32,32,32);for(let [x,v] of [[0,'#ffffff'],[.09,'#fff5ec'],[.15,col],[.28,col+'66'],[.55,col+'1f'],[1,col+'00']])p.addColorStop(x,v);k.fillStyle=p;k.fillRect(0,0,64,64);return c});
+function dot(x,y,r,c,a){g.globalAlpha=Math.min(1,Math.max(0,a));g.drawImage(sprites[c],x-r,y-r,r*2,r*2)}
+function star(x,y,r,a){dot(x,y,r*1.5,2,a);g.fillStyle='#fff7df';g.beginPath();for(let j=0;j<8;j++){let q=j*tau/8,l=j%2?r*.095:r;g.lineTo(x+cos(q)*l*.68,y+sin(q)*l)}g.fill()}
+let tree=[],floor=[],snow=[];
+function add(y,r,a,c,size,light){tree.push({y,r,a,c,size,light,q:R()*tau,v:R()*1.6+.3})}
+for(let j=0;j<10;j++){
+ let edge=.135+j*.095;
+ for(let m=0;m<24+j*5;m++){
+ let ang=m*tau/(24+j*5)+j*2.4,tip=edge+(R()-.5)*.06;
+ for(let i=0;i<18;i++){let u=Math.sqrt(R()),y=tip-(1-u)*(.1+edge*.08)+R()*.03,r=(.027+edge*.37)*u*(.82+.18*R());add(y,r,ang+(.5-R())*.19+u*.22,R()<.12?3:R()<.65?0:1,1+R()**3*4,.18+R()*.63)}
+ }}
+for(let i=0;i<1800;i++){let y=R(),a=y*tau*4.45+.6;add(y+(R()-.5)*.024,.026+.388*y+(R()-.5)*.02,a,R()<.68?2:3,1.4+R()**4*5,.65+R()*.35)}
+for(let i=0;i<150;i++){let y=Math.sqrt(R());add(y,.38*y+.013,R()*tau,i%4,5+R()*5,1)}
+for(let i=0;i<4600;i++){let r=.05+R()*.97;floor.push([R()*tau,i<2100?r:[.41,.53,.71,.91][i%4]+(R()-.5)*.012,R()**4*3+1,R()])}
+for(let i=0;i<340;i++)snow.push([R(),R(),R()**3,R()*tau]);
+function heart(){
+ let y=Y-.05*S,r=S*(.048+.002*sin(time*3));g.save();g.translate(X,y);g.scale(r,r);g.shadowColor='#ff3a77';g.shadowBlur=r;g.fillStyle='#ffbacb';g.beginPath();g.moveTo(0,.88);g.bezierCurveTo(-.3,.56,-1.42,-.1,-.86,-.73);g.bezierCurveTo(-.53,-1.04,-.13,-.85,0,-.53);g.bezierCurveTo(.13,-.85,.53,-1.04,.86,-.73);g.bezierCurveTo(1.42,-.1,.3,.56,0,.88);g.fill();g.strokeStyle='#fff5dc';g.lineWidth=.048;g.stroke();g.restore();star(X-r*.48,y-r*.6,r*.46,.9)}
+function draw(now){
+ let dt=Math.min(.055,(now-old)/1000);old=now;time+=dt;if(!drag){rot+=dt*((quiet?0:.21)+spin);spin*=.95}
+ let t=time,b=t-blast,e=b<0||b>3?0:sin(Math.PI*pow(b/3,.62))**2,scale=Math.max(.72,S/460);
+ g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(sky,0,0,W,H);g.globalCompositeOperation='lighter';
+ for(let [a,r,z,h] of floor){let q=a+rot*.25;dot(X+S*r*cos(q),Y+S*(.986+.125*r*sin(q)+h*.01),z*scale, h<.45?2:1,(1-r*.85)*(.45+h*.48))}
+ for(let [u,v,z,q] of snow){let x=W*u+sin(t*.36+q)*25,y=H*((v+t*(.016+z*.05))%1);if(z>.975)star(x,y,z*6,.46);else dot(x,y,1.4+z*6,q<3?5:4,.22+z*.42)}
+ g.globalAlpha=.65;glow(g,X,Y+S*.98,S*.25,'#ff619933','#ff779900');
+ for(let p of tree){
+ let a=p.a+rot,z=p.r*sin(a),x=p.r*cos(a),y=p.y+.12*z,k=1+z*.18;
+ x+=(sin(p.q)*p.v*.71)*e;y+=(cos(p.q)*p.v*.53-.09)*e;
+ let px=X+S*x*k,py=Y+S*y,alpha=p.light*(.64+.36*sin(a))*(.86+.14*sin(t*p.v*3+p.q))*(1-e*.38);
+ if(p.size>8.7)star(px,py,p.size*scale,alpha);else dot(px,py,p.size*scale*1.45,p.c,alpha)
+ }
+ g.globalAlpha=1;heart();g.globalCompositeOperation='source-over';
+ photos.forEach((im,i)=>{if(!im.complete||!im.naturalWidth)return;let a=rot+i*tau/photos.length,z=sin(a),w=S*(.116+.027*z);g.save();g.translate(X+S*.36*cos(a),Y+S*(.29+i*.56/Math.max(1,photos.length-1)+.044*z));g.rotate(cos(a)*.14);g.globalAlpha=.8+.19*z;g.fillStyle='#fff1da';g.fillRect(-w*.55,-w*.55,w*1.1,w*1.23);g.drawImage(im,-w/2,-w/2,w,w);g.restore()});
+ requestAnimationFrame(draw)
+}
+requestAnimationFrame(draw)
+function scatter(){blast=time;chime(1046,.7)}
+$('burst').onclick=scatter;C.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,last:e.clientX};C.setPointerCapture(e.pointerId);spin=0};C.onpointermove=e=>{if(drag){let delta=e.clientX-drag.last;rot+=delta*.011;spin=delta*.08;drag.last=e.clientX}};C.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)scatter();drag=null};C.onpointercancel=()=>drag=null;
+let audio,timer,n=0;
+function chime(freq,vol=1){if(!audio||audio.state!='running'||!freq)return;let t=audio.currentTime;for(let h of [1,2,3]){let o=audio.createOscillator(),v=audio.createGain();o.frequency.value=freq*h;o.connect(v).connect(audio.destination);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol*.088/h**2,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+2.6/h);o.start();o.stop(t+2.7)}}
+$('sound').onclick=async()=>{audio??=new AudioContext();let on=!timer;if(on){await audio.resume();let song=[76,79,83,86,83,79,74,78,81,86,81,78,72,76,79,83,81,79,71,74,78,81,78,74];function play(){let i=n++%24;chime(440*2**((song[i]-69)/12));if(i%6===0)chime(440*2**((song[i]-93)/12),.7)}play();timer=setInterval(play,440)}else{clearInterval(timer);timer=null;await audio.suspend()}$('sound').setAttribute('aria-pressed',on);$('sound').querySelector('span').textContent=on?'Music on':'Music off'};
+let notice;function toast(s){$('status').textContent=s;clearTimeout(notice);notice=setTimeout(()=>$('status').textContent='',4000)}
+let stream,watch;const vid=$('video'),motion=surface(64,48).getContext('2d',{willReadFrequently:true}),tip=$('hint').textContent;
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;clearInterval(watch);$('cam').setAttribute('aria-pressed',false);$('hint').textContent=tip}
+$('cam').onclick=async()=>{if(stream)return stop();try{if(!navigator.mediaDevices?.getUserMedia)return toast('Camera needs HTTPS or localhost. Drag to rotate instead.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:320},audio:false});vid.srcObject=stream;await vid.play();$('cam').setAttribute('aria-pressed',true);$('hint').textContent='Move left or right · Tap Wave to stop camera';let prev;watch=setInterval(()=>{motion.drawImage(vid,0,0,64,48);let a=motion.getImageData(0,0,64,48).data,sum=0,count=0;if(prev)for(let i=0;i<a.length;i+=4)if(Math.abs(a[i+1]-prev[i+1])>32){sum+=i/4%64;count++}if(count>52)spin=(31.5-sum/count)*.15;prev=a},100)}catch{stop();toast('Camera unavailable. Drag the tree to rotate it.')}};
+onpagehide=stop;document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function update(){ $('msg').textContent=card.message;$('message').value=card.message;photos=card.photos.map(src=>{let im=new Image();im.src=src;return im})}update();
+$('edit').onclick=()=>{stop();$('panel').showModal()};$('close').onclick=()=>$('panel').close();
+$('message').oninput=e=>{$('msg').textContent=card.message=e.target.value};
+$('clear').onclick=()=>{card.photos=[];$('pics').value='';update()};
+$('pics').onchange=async e=>{let files=Array.from(e.target.files).slice(0,5);$('save').disabled=true;try{let imgs=[];for(let f of files){let im=new Image(),url=URL.createObjectURL(f);im.src=url;try{await im.decode();let a=surface(360,360),l=Math.min(im.width,im.height);a.getContext('2d').drawImage(im,(im.width-l)/2,(im.height-l)/2,l,l,0,0,360,360);imgs.push(a.toDataURL('image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}card.photos=imgs;update()}catch{alert('Please choose a JPEG, PNG or WebP photo.')}finally{$('save').disabled=false}};
+$('save').onclick=()=>{let copy=document.documentElement.cloneNode(true),find=s=>copy.querySelector('#'+s);find('data').textContent=JSON.stringify(card).replace(/</g,'\\u003c');find('panel').removeAttribute('open');find('flake').innerHTML='';find('sound').setAttribute('aria-pressed','false');find('sound').querySelector('span').textContent='Music off';find('status').textContent='';let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>'+copy.outerHTML],{type:'text/html'}));a.download='Winter-Wish.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6000);$('panel').close()};
+</script></html>
